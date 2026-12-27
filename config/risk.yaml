@@ -1,0 +1,10 @@
+account_currency: USD
+starting_equity: 5000
+risk_per_trade_usd: 20
+daily_loss_limit_usd: 40
+weekly_loss_limit_usd: 100
+max_drawdown_fraction: 0.05
+max_trades_per_day: 2
+max_contracts: 1
+max_positions: 1
+require_flat_before_entry: true

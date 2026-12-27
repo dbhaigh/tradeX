@@ -1,0 +1,14 @@
+mode: SIM
+live_execution_enabled: false
+allow_live_account: false
+live_account_name: ""
+point_value_usd: 2.0
+tick_size: 0.25
+tick_value_usd: 0.50
+estimated_round_trip_commission_fees_usd: 1.50
+slippage_ticks_per_side: 2
+max_quote_age_seconds: 2
+cancel_stale_entry_seconds: 30
+flatten_on_disconnect: true
+flatten_at_session_end: true
+minimum_margin_buffer_usd: 1000
