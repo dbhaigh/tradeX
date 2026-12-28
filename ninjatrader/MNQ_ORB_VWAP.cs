@@ -120,8 +120,6 @@ namespace NinjaTrader.NinjaScript.Strategies
                 || trades >= MaxTradesPerDay || now < EntryStart || now > EntryEnd)
                 return;
 
-            // No order submission in signal-only mode.
-            if (!EnableOrderSubmission) return;
             if (State == State.Realtime && Account != null)
             {
                 bool sim = Account.Name.IndexOf("Sim", StringComparison.OrdinalIgnoreCase) >= 0;
@@ -161,6 +159,15 @@ namespace NinjaTrader.NinjaScript.Strategies
 
         private void PlaceBracket(int side, double stop)
         {
+            // Signal-only mode evaluates and logs valid setups without submitting orders.
+            if (!EnableOrderSubmission)
+            {
+                Print("SIGNAL ONLY: " + (side > 0 ? "LONG" : "SHORT")
+                    + " at " + Close[0] + " stop " + stop);
+                ClearSetup();
+                return;
+            }
+
             double entryRef = Close[0];
             double distance = Math.Abs(entryRef - stop);
             double estimated = distance * PointValueUsd
