@@ -1,4 +1,5 @@
-from mnq_orb.risk import estimate_risk,approve
+from mnq_orb.risk import approve, estimate_risk
+
 
 def test_risk_includes_fees_and_slippage():
     ex={"point_value_usd":2,"tick_value_usd":.5,"slippage_ticks_per_side":2,

@@ -1,0 +1,20 @@
+# News feed for market events
+# Format: ISO timestamp, source, headline, sentiment (+1 bullish, -1 bearish, 0 neutral), intensity (0-1)
+# Sources: Bloomberg, Reuters, AP, etc.
+
+# January 2026 US news events (example entries)
+2026-01-02T10:30:00-05:00,Bloomberg,US economic data released,0.2,0.6
+2026-01-03T09:30:00-05:00,Reuters,Corporate earnings beat expectations,0.8,0.7
+2026-01-05T08:00:00-05:00,AP,Weekly news summary published,0,0.3
+2026-01-07T10:00:00-05:00,Bloomberg,US fiscal policy announcement,-0.3,0.8
+2026-01-08T11:00:00-05:00,Reuters,Industry report on futures markets,0,0.4
+2026-01-09T09:45:00-05:00,Bloomberg,Major macro data surprise,0.5,0.9
+2026-01-12T09:30:00-05:00,Reuters,Federal Reserve commentary,-0.2,0.5
+2026-01-15T10:30:00-05:00,AP,Economic calendar event,0,0.5
+2026-01-16T09:45:00-05:00,Bloomberg,Weekly forecast update,0.1,0.4
+2026-01-19T09:30:00-05:00,Bloomberg,Martin Luther King Jr. Day - Market Closed,0,0
+2026-01-22T10:00:00-05:00,Reuters,Central bank policy decision,0.4,0.8
+2026-01-25T10:30:00-05:00,AP,US economic data released,0.1,0.6
+2026-01-26T09:45:00-05:00,Bloomberg,Major corporate earnings surprise,-0.6,0.85
+2026-01-28T10:00:00-05:00,Reuters,Industry outlook report,0,0.4
+2026-01-30T14:30:00-05:00,Bloomberg,Weekly economic summary,0,0.3

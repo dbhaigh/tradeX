@@ -1,6 +1,7 @@
 instrument: MNQ
 timezone: America/New_York
 bar_minutes: 5
+session_start_date: "2026-01-05"
 opening_range_minutes: 15
 session_open: "09:30"
 entry_start: "09:45"

@@ -1,0 +1,109 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TradeX Dashboard - MNQ-ORB-VWAP</title>
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+        .header { color: #7ee787; }
+        h1, h2, h3 { color: #7ee787 !important; }
+        .card { background-color: #161b22; border-radius: 8px; padding: 20px; margin: 15px 0; border: 1px solid #30363d; }
+    </style>
+</head>
+<body>
+    <h1 class="header">📊 MNQ-ORB-VWAP Trading Dashboard</h1>
+    
+    <div class="card">
+        <h2>📈 OHLCV Data with Indicators</h2>
+        <div id="ohcv-chart"></div>
+    </div>
+    
+    <div class="card">
+        <h2>🚦 Trading Signals</h2>
+        <div id="signals-chart"></div>
+    </div>
+    
+    <div class="card">
+        <h2>📊 Statistics</h2>
+        <div class="metrics">
+            <p><strong>Total Trades:</strong> <span id="total-trades">0</span></p>
+            <p><strong>Net P&L:</strong> <span id="net-pnl">$0.00</span></p>
+            <p><strong>Win Rate:</strong> <span id="win-rate">0%</span></p>
+            <p><strong>Profit Factor:</strong> <span id="pf">0.00</span></p>
+            <p><strong>Expectancy:</strong> <span id="expectancy">$0.00</span></p>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>⚙️ Configuration</h2>
+        <table>
+            <tr><th>Parameter</th><th>Value</th></tr>
+            <tr><td>EMA Fast</td><td id="ema-fast">9</td></tr>
+            <tr><td>EMA Slow</td><td id="ema-slow">20</td></tr>
+            <tr><td>ATR Period</td><td id="atr-period">14</td></tr>
+            <tr><td>Session Start</td><td id="session-start">2026-01-05</td></tr>
+        </table>
+    </div>
+    
+    <div class="card">
+        <h2>📁 Data Upload</h2>
+        <input type="file" id="file-upload" accept=".csv" />
+        <button onclick="uploadFile()" style="background-color: #7ee787; color: #0d1117; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">Upload OHLCV CSV</button>
+        <p id="upload-status" style="color: #7ee787; margin-top: 10px;">Upload your OHLCV CSV data for analysis</p>
+    </div>
+    
+    <footer style="margin-top: 30px; color: #8b949e; font-size: 12px;">
+        TradeX Dashboard v1.0 | MNQ-ORB-VWAP Strategy | Built with Streamlit
+    </footer>
+    
+    <script>
+        // Sample data
+        const dates = [];
+        for (let i = 0; i < 200; i++) {
+            const d = new Date("2026-01-05");
+            d.setMinutes(d.getMinutes() + i * 5);
+            dates.push(d.toISOString().split('T')[0] + ' ' + d.toTimeString().split(' ')[0].substring(0, 8));
+        }
+        
+        // Sample OHLCV data
+        const open = dates.map((d, i) => 100 + i / 5);
+        const high = dates.map((d, i) => 100 + i / 5 + 0.5);
+        const low = dates.map((d, i) => 100 + i / 5 - 0.5);
+        const close = dates.map((d, i) => 100 + i / 5 + 0.4);
+        const volume = dates.map((d, i) => 15000);
+        
+        // OHLCV chart
+        const traceOHLCV = {
+            x: dates,
+            y: [open, high, low, close],
+            open: {line: {color: 'rgba(255,0,0,0.1)'}, lineWidth: 1},
+            high: {line: {color: 'rgba(255,0,0,0.1)'}, lineWidth: 1},
+            low: {line: {color: 'rgba(255,0,0,0.1)'}, lineWidth: 1},
+            close: {line: {color: 'rgba(255,0,0,0.1)'}, lineWidth: 1}
+        };
+        
+        const dataOHLCV = [traceOHLCV];
+        const layoutOHLCV = {
+            title: 'OHLCV Candlestick Chart',
+            paper_bgcolor: '#0d1117',
+            plot_bgcolor: '#0d1117',
+            font: {color: '#c9d1d9'},
+            xaxis: {gridcolor: '#30363d'},
+            yaxis: {gridcolor: '#30363d'},
+            height: 500
+        };
+        
+        Plotly.newPlot('ohcv-chart', dataOHLCV, layoutOHLCV);
+        
+        // Signal stats placeholder
+        document.getElementById('total-trades').textContent = "0";
+        document.getElementById('net-pnl').textContent = "$0.00";
+        document.getElementById('win-rate').textContent = "0%";
+        document.getElementById('pf').textContent = "0.00";
+        document.getElementById('expectancy').textContent = "$0.00";
+    </script>
+</body>
+</html>

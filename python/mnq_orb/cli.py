@@ -1,8 +1,12 @@
-import argparse, json
+import argparse
+import json
 from pathlib import Path
+
 import pandas as pd
-from .config import load_config
+
 from .backtest import run_backtest
+from .config import load_config
+
 
 def main():
     p=argparse.ArgumentParser(); sub=p.add_subparsers(dest="cmd",required=True)
