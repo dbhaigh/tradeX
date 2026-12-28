@@ -2,6 +2,15 @@ instrument: MNQ
 timezone: America/New_York
 bar_minutes: 5
 session_start_date: "2026-01-05"
+session_type: "RTH"  # "RTH" for regular trading hours, "ETH" for electronic hours, or "FULL" for continuous
+session_boundaries:
+  session_start: "09:30"
+  session_end: "16:00"
+  break_start: "16:00"
+  break_end: "17:30"
+  globex_start: "17:30"
+  globex_end: "20:00"
+timezone: America/New_York
 opening_range_minutes: 15
 session_open: "09:30"
 entry_start: "09:45"
