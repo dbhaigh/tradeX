@@ -23,7 +23,7 @@ jobs:
       
       - name: Run tests
         run: |
-          pytest tests/ -v --tb=short
+          pytest tests/ -v --tb=short --cov=mnq_orb --cov-report=xml
       
       - name: Run linter
         run: |
@@ -32,3 +32,55 @@ jobs:
       - name: Run formatter check
         run: |
           ruff format --check python/ tests/
+      
+      - name: Run type checking
+        run: |
+          mypy python/mnq_orb/ --ignore-missing-imports
+      
+      - name: Run minimal backtest
+        run: |
+          python -c "
+          from python.mnq_orb.backtest import run_backtest
+          from python.mnq_orb.config import load_config
+          import pandas as pd
+          
+          # Load synthetic data
+          df = pd.read_csv('data/mnq_5m_synthetic.csv', parse_dates=['date'], index_col=0)
+          df.index = pd.to_datetime(df.index)
+          
+          # Run minimal backtest
+          trades, metrics = run_backtest(df, {}, {}, {})
+          print(f'Backtest completed: {len(trades)} trades, P&L: {metrics[\"net_pnl\"]:.2f}')
+          "
+      
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          flags: tests
+          name: python
+
+  pre-commit:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      
+      - name: Install pre-commit
+        run: pip install pre-commit
+      
+      - name: Run pre-commit
+        run: pre-commit run --all-files
+      
+      - name: Check pre-commit status
+        run: |
+          pre-commit run --show-files
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "Pre-commit hooks not satisfied"
+            exit 1
+          fi

@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# Virtual environments
+*.venv
+.venv/
+
+# Jupyter
+jupyter_notebook_config.py
+jupyter_config.py
+
+# Distribution files
+dist/
+build/
+*.egg-info/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Data
+data/*.csv
+data/*.json
+
+# Environment
+.env
+.env.*
+
+# Docker
+docker-compose.override.yml
