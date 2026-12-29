@@ -483,17 +483,13 @@ def add_indicators(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFrame:
 
 ### Remaining Priority Issues:
 
-1. **News/holiday feed integration** - Load and filter news
+1. **News/holiday feed integration** - Load and filter news events
 2. **Contract roll handling** - Handle CME expiries
-3. **.github/workflows** - CI/CD pipelines
-4. **Linting config** - ruff and pre-commit hooks
-5. **Docstrings for strategy.py, risk.py, backtest.py** - Missing from these files
-6. **Type hints for all Python files** - Not added
-7. **Broker-specific logic** - Margin checks
-8. **Tick-level fills, bid/ask spread, partial fills** - Execution simulation
-9. **Persistent state** - Event journal for NT8
-10. **Idempotent order IDs** - Order tracking
-11. **Docker containerization** - Deployment
+3. **Broker-specific logic** - Margin checks
+4. **Tick-level fills, bid/ask spread, partial fills** - Execution simulation
+5. **Persistent state** - Event journal for NT8
+6. **Idempotent order IDs** - Order tracking
+7. **Docker containerization** - Deployment
 
 ---
 
@@ -511,12 +507,11 @@ def add_indicators(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFrame:
 4. ✅ Added example data files (3 files)
 5. ✅ Added docstrings and type hints to `indicators.py`
 6. ✅ Added `session_start_date` to config
+7. ✅ Added docstrings and type hints to `strategy.py`, `risk.py`, `backtest.py`
 
 **Still Needed (Medium Priority):**
 - News/holiday feed integration - Loading and filtering news events
-- Contract roll handling - CME futures expiry management  
-- Docstrings for `strategy.py`, `risk.py`, `backtest.py` - Missing from these files
-- Type hints for `strategy.py`, `risk.py`, `backtest.py` - No type hints
+- Contract roll handling - CME futures expiry management
 
 ---
 
@@ -534,23 +529,26 @@ def add_indicators(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFrame:
 
 **Modified:**
 - `python/mnq_orb/indicators.py` - Wilder ATR + session-based VWAP + docstrings + type hints
+- `python/mnq_orb/strategy.py` - Type hints for `generate_signals()`, `Pending` dataclass
+- `python/mnq_orb/risk.py` - Type hints for `estimate_risk()`, `approve()` functions
+- `python/mnq_orb/backtest.py` - Type hints for `run_backtest()`, `TradeRecord` dataclass
 - `config/strategy.yaml` - Added `session_start_date` parameter
+- `REPO_REVIEW.md` - Updated with new fixes
 
 ---
 
 ## NEXT STEPS
 
 1. ✅ All 10 priority fixes completed
-2. Implement news/holiday feed integration - Load and filter news events
-3. Implement contract roll handling - Handle CME expiries
-4. Add type hints - to strategy.py, risk.py, backtest.py
-5. Add docstrings - to strategy.py, risk.py, backtest.py
-6. ✅ CI/CD workflows installed (.github/workflows/tests.yml)
-7. ✅ Linting config installed (ruff.toml, .pre-commit-config.yaml)
-8. ✅ CHANGELOG.md created
+2. ✅ Docstrings and type hints added to strategy.py, risk.py, backtest.py
+3. ✅ CI/CD workflows installed (.github/workflows/tests.yml)
+4. ✅ Linting config installed (ruff.toml, .pre-commit-config.yaml)
+5. ✅ CHANGELOG.md created
+6. Implement news/holiday feed integration - Load and filter news events
+7. Implement contract roll handling - Handle CME expiries
 
 ---
 
-**Report generated:** December 27, 2026  
+**Report generated:** December 28, 2026  
 **Reviewer:** AI Agent  
-**Status:** 10 of 10 priority fixes completed
+**Status:** All 10 priority fixes completed
