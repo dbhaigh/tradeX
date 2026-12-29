@@ -30,13 +30,15 @@ import pandas as pd
 
 from .backtest import run_backtest
 from .cost_stress import CostScenario, CostStressScenarios, MonteCarloRobustness
-from .indicators import add_indicators
-from .news_feed import HolidayFilter, NewsFeed
 from .economic_calendar import EconomicCalendar
+from .indicators import add_indicators
+from .logging import Logger
+from .news_feed import HolidayFilter, NewsFeed
 from .risk import approve
 from .session_calendar import is_holiday, load_calendar_config
 from .strategy import generate_signals, tm
 from .tick_sim import TickLevelFillSimulator
+from .event_journal import EventJournal
 
 
 @dataclass
