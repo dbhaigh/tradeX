@@ -28,11 +28,15 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
 
+from .backtest import run_backtest
+from .cost_stress import CostScenario, CostStressScenarios, MonteCarloRobustness
 from .indicators import add_indicators
 from .news_feed import HolidayFilter, NewsFeed
+from .economic_calendar import EconomicCalendar
 from .risk import approve
 from .session_calendar import is_holiday, load_calendar_config
 from .strategy import generate_signals, tm
+from .tick_sim import TickLevelFillSimulator
 
 
 @dataclass
@@ -155,6 +159,14 @@ def run_backtest(
     mask = ~bars.index.apply(lambda ts: holiday_filter.is_holiday(ts))
     bars = bars[mask]
 
+    # Initialize economic calendar
+    economic_calendar = EconomicCalendar("data/economic_calendar.csv")
+    economic_calendar.load_events()
+
+    # Filter out economic events (veto entries and force flat)
+    event_mask = ~bars.index.apply(lambda ts: economic_calendar.is_news_blackout(ts))
+    bars = bars[event_mask]
+
     for idx, (ts, b) in enumerate(bars.iterrows()):
         if ts.date() != current_session_date:
             day = ts
@@ -168,6 +180,10 @@ def run_backtest(
 
         # Check for news blackout period
         if news_feed.is_news_blackout(ts):
+            continue
+
+        # Check for economic event
+        if economic_calendar.is_news_blackout(ts):
             continue
 
         # Update session date on new day

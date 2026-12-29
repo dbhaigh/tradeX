@@ -552,9 +552,12 @@ None. All 10 priority items have been completed.
 9. ✅ Cost stress scenarios and Monte Carlo robustness testing (cost_stress.py)
 10. ✅ Integrated tick-level simulation into backtest.py
 11. ✅ Integrated cost stress scenarios into backtest.py
+12. ✅ Economic calendar blackout filter (economic_calendar.py with EconomicCalendar class)
+13. ✅ Integrated economic calendar into backtest.py (veto entries, force flat)
+14. ✅ Economic calendar data file created (data/economic_calendar.csv)
 
 ---
 
 **Report generated:** December 28, 2026  
 **Reviewer:** AI Agent  
-**Status:** All 12 priority items completed
+**Status:** All 14 priority items completed
