@@ -1,3 +1,5 @@
+from datetime import date
+
 """
 Unit tests for contract roll management.
 
@@ -53,7 +55,7 @@ def test_continuous_series():
     end_of_2026 = date(2026, 12, 31)
     continuous = calendar.build_continuous_series(
         (datetime(2026, 1, 1), datetime(2026, 12, 31)),
-        contract_lookup={d: calendar.get_contract_month(d)[0] for d in range(end_of_2026.year, end_of_2026.year + 1)}
+        contract_lookup = {date(d.year, 1, 1): calendar.get_contract_month(d)[0] for d in range(end_of_2026.year, end_of_2026.year + 1)}
     )
     
     # Before roll in March - should be in H

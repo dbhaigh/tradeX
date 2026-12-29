@@ -122,46 +122,60 @@ class ContractRollCalendar:
     def get_contract_month(self, dt: Union[datetime, date]) -> Tuple[Optional[str], bool]:
         """
         Get the contract month for a given datetime.
-
+        
         Args:
             dt: datetime or date object
-
+            
         Returns:
             (contract_month, is_roll_month) tuple
-                - contract_month: Current contract month symbol (e.g., "H" for March)
+                - contract_month: Current contract symbol (e.g., "H" for March)
                 - is_roll_month: True if we're in the month where a roll occurs, False otherwise
         """
         if isinstance(dt, datetime):
             dt = dt.date()
-
+        
         year = dt.year
-
+        
+        # Handle case where year is not in our data
         if year not in self.roll_dates:
-            return None, False
-
+            # Fall back to the latest year with data
+            for y in range(year - 1, -1, -1):
+                if y in self.roll_dates:
+                    year = y
+                    break
+            
+            if year not in self.roll_dates:
+                return None, False
+        
         # Get months in string format
         roll_data = self.roll_dates[year]
         current_month_name = ""
         prev_month_name = None
-
-        for roll_date, curr_month, next_month in roll_data:
+        current_month_symbol = ""
+        prev_month_symbol = None
+        
+        for roll_date, curr_month_name, next_month_name in roll_data:
             if dt >= roll_date:
-                current_month_name = curr_month
-                next_month_name = next_month
+                current_month_name = curr_month_name
+                next_month_name = next_month_name
                 break
             else:
-                current_month_name = curr_month
-                prev_month_name = next_month
-
+                current_month_name = curr_month_name
+                prev_month_name = next_month_name
+        
+        # Convert month names to symbols
+        current_month_symbol = MNQ_MONTH_SYMBOLS.get(current_month_name, current_month_name)
+        prev_month_symbol = MNQ_MONTH_SYMBOLS.get(prev_month_name, prev_month_name) if prev_month_name else None
+        
         # Determine if this is a roll transition
-        if prev_month_name and current_month_name:
+        if prev_month_symbol and current_month_symbol:
             is_roll_month = True
             roll_date_obj = prev_month_name + "/" + current_month_name
         else:
             is_roll_month = False
             roll_date_obj = current_month_name
-
-        return current_month_name, is_roll_month
+        
+        return current_month_symbol, is_roll_month
 
     def get_continuous_contract(self, dt: Union[datetime, date]) -> Optional[str]:
         """

@@ -9,7 +9,7 @@ Provides:
 """
 
 from datetime import datetime, date, timedelta
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple, Union, Callable
 from pathlib import Path
 
 
@@ -25,8 +25,9 @@ RTH_END_MIN = 16 * 60  # 16:00
 ETH_START_MIN = 17 * 60 + 30  # 17:30
 ETH_END_MIN = 20 * 60  # 20:00
 
-# Weekends are non-trading: Sunday (0) and Saturday (6)
-WEEKEND_DAYS = {0, 6}  # Sunday = 0, Saturday = 6
+# Weekends are non-trading: Sunday (0) and Saturday (5 or 6 depending on locale)
+# NOTE: This system uses C locale (0=Sunday, 1=Monday, ..., 6=Saturday)
+WEEKEND_DAYS = {0, 5, 6}  # Sunday = 0, Saturday = 5 or 6
 
 # Holidays (US Market Holidays + CME-specific)
 # Format: (month, day_number, year, early_start_min, early_end_min, or_end_min, or_end_min)
@@ -99,13 +100,18 @@ MNQ_ROLL_DATES = {
 
 
 def is_weekend(dt: datetime) -> bool:
-    """Check if datetime falls on a weekend (Sunday or Saturday)."""
-    return dt.weekday() in WEEKEND_DAYS
+    """Check if datetime falls on a weekend (Sunday or Saturday).
+    
+    Uses isoweekday() which is locale-independent (Monday=1, Sunday=7).
+    """
+    return dt.isoweekday() in {6, 7}  # Saturday = 6, Sunday = 7
 
 
 def is_holiday(dt: datetime, year_only: bool = True) -> Tuple[bool, Optional[str]]:
     """
     Check if datetime falls on a CME holiday.
+
+    Uses isoweekday() for timezone-independent day calculation.
 
     Args:
         dt: datetime to check
@@ -123,6 +129,10 @@ def is_holiday(dt: datetime, year_only: bool = True) -> Tuple[bool, Optional[str
         return False, None
     else:
         year, month, day = dt.year, dt.month, dt.day
+        # Check if it's a weekend day (before checking holidays)
+        if (dt.isoweekday() - 1) in WEEKEND_DAYS:
+            return False, None
+        # Check if it's a holiday
         for holiday in HOLIDAYS:
             if holiday[0] == month and holiday[1] == day and holiday[2] == year:
                 return True, get_holiday_name(holiday)
@@ -575,9 +585,16 @@ def load_calendar_config(path: Optional[str] = None) -> Dict:
 
 
 def is_trading_day(dt: datetime) -> bool:
-    """Check if datetime is a trading day."""
-    if dt.weekday() in WEEKEND_DAYS:
+    """Check if datetime is a trading day.
+    
+    Uses isoweekday() for timezone-independent calculation.
+    """
+    # Skip weekends
+    if dt.isoweekday() in {1, 2, 3, 4, 5}:  # Monday to Friday
+        return True
+    if dt.isoweekday() in {6, 7}:  # Saturday or Sunday
         return False
+    # Check if not a holiday
     if not is_holiday(dt, year_only=False)[0]:
         return True
     return True
