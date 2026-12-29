@@ -7,7 +7,6 @@ Exports:
 - contract_roll: Contract roll management
 - config: Configuration loading
 - backtest: Backtesting engine
-- cli: Command line interface
 - logging: Comprehensive logging and monitoring
 - event_journal: Persistent event journal
 - order_tracker: Idempotent order tracking
@@ -17,6 +16,9 @@ Exports:
 - broker: Broker-specific logic
 - cost_stress: Cost stress scenarios and Monte Carlo testing
 - tick_sim: Tick-level fill simulation
+- tear_sheet_generator: Performance tear-sheet generator
+- multi_timeframe: Multi-timeframe and multi-symbol analysis
+- dashboard: Streamlit dashboard for visualization
 """
 
 from .indicators import add_indicators
@@ -33,3 +35,6 @@ from .economic_calendar import EconomicCalendar
 from .broker import BrokerLogic
 from .cost_stress import CostScenario, CostStressScenarios
 from .tick_sim import TickLevelFillSimulator
+from .tear_sheet_generator import TearSheetGenerator
+from .multi_timeframe import MultiTimeframeAnalyzer
+from .dashboard import StreamlitDashboard
