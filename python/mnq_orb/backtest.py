@@ -6,6 +6,8 @@ Implements conservative bar-based simulation with:
 - Stop-first ambiguity resolution (stop beats target if both hit same bar)
 - Fee and slippage modeling
 - Daily loss limit enforcement
+- News blackout filtering
+- Holiday and market closure filtering
 
 Output includes:
 - Trade records (entry/exit prices, times, reasons)
@@ -27,7 +29,9 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import pandas as pd
 
 from .indicators import add_indicators
+from .news_feed import HolidayFilter, NewsFeed
 from .risk import approve
+from .session_calendar import is_holiday, load_calendar_config
 from .strategy import generate_signals, tm
 
 
@@ -67,12 +71,14 @@ def run_backtest(
     2. Generate signals (ORB breakout + retest confirmation)
     3. Execute trades at next valid opportunity
     4. Track daily P&L and enforce loss limits
-    5. Compute performance metrics
+    5. Filter out news blackout periods and holidays
+    6. Compute performance metrics
 
     Conservative assumptions:
     - Exit on first of (stop, target, time) if all hit same bar
     - Slippage and fees applied on exit
     - Session reset at midnight (change date)
+    - No trading during news blackout periods or market holidays
 
     Args:
         raw: Raw OHLCV DataFrame (must have indicator columns from indicators.py)
@@ -111,7 +117,13 @@ def run_backtest(
     if not all(k in exec_cfg for k in required_exec_keys):
         raise ValueError(f"Missing execution config keys: {set(required_exec_keys) - set(exec_cfg.keys())}")
 
-    bars = add_indicators(raw, strat_cfg.copy())
+    # Initialize news feed and holiday filter
+    news_feed = NewsFeed("data/news_feed.csv")
+    news_feed.load_events()
+    holiday_filter = HolidayFilter("data/holidays.txt")
+    holiday_filter.load_holidays()
+
+    bars = add_indicators(raw, strat_cfg.copy(), holiday_filter, news_feed)
 
     # Initialize
     trades: list[Trade] = []
@@ -139,6 +151,10 @@ def run_backtest(
     bars.index = pd.date_range(start=bars.index[0], freq=bars.index[1]-bars.index[0], periods=len(bars),
                                tz=bars.index.tz)
 
+    # Filter out holidays and news blackout periods
+    mask = ~bars.index.apply(lambda ts: holiday_filter.is_holiday(ts))
+    bars = bars[mask]
+
     for idx, (ts, b) in enumerate(bars.iterrows()):
         if ts.date() != current_session_date:
             day = ts
@@ -149,6 +165,18 @@ def run_backtest(
         # Update session date on new day
         if ts.date() > current_session_date:
             current_session_date = ts.date()
+
+        # Check for news blackout period
+        if news_feed.is_news_blackout(ts):
+            continue
+
+        # Update session date on new day
+        if ts.date() > current_session_date:
+            current_session_date = ts.date()
+
+        # Check if trading day
+        if not holiday_filter.is_holiday(ts):
+            pass
 
         if pos:
             stop_hit = (b.low <= pos["stop"]) if pos["side"] == "long" else (b.high >= pos["stop"])

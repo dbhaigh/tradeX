@@ -16,7 +16,12 @@ from typing import Any, Dict
 import pandas as pd
 
 
-def add_indicators(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
+def add_indicators(
+    df: pd.DataFrame,
+    cfg: Dict[str, Any],
+    holiday_filter: Any = None,
+    news_feed: Any = None
+) -> pd.DataFrame:
     """Add technical indicators to a DataFrame.
 
     Args:
@@ -29,6 +34,8 @@ def add_indicators(df: pd.DataFrame, cfg: dict[str, Any]) -> pd.DataFrame:
             - ema_slope_lookback: Lookback for EMA slope calculation (e.g., 3)
             - session_start_date: Start date of trading session for VWAP reset
             - bar_minutes: Bar frequency in minutes (e.g., 5)
+        holiday_filter: Optional HolidayFilter instance
+        news_feed: Optional NewsFeed instance
 
     Returns:
         DataFrame with original columns plus: ema_fast, ema_slow, atr, volume_avg,
