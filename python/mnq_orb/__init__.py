@@ -8,6 +8,15 @@ Exports:
 - config: Configuration loading
 - backtest: Backtesting engine
 - cli: Command line interface
+- logging: Comprehensive logging and monitoring
+- event_journal: Persistent event journal
+- order_tracker: Idempotent order tracking
+- state_manager: Persistent state management
+- docker_config: Docker containerization
+- economic_calendar: Economic calendar blackout filter
+- broker: Broker-specific logic
+- cost_stress: Cost stress scenarios and Monte Carlo testing
+- tick_sim: Tick-level fill simulation
 """
 
 from .indicators import add_indicators
@@ -15,3 +24,12 @@ from .session_calendar import CMECalendar, get_trading_date_range, is_trading_da
 from .contract_roll import ContractRollCalendar, get_contract_symbol
 from .config import load_config
 from .backtest import run_backtest
+from .logging import Logger
+from .event_journal import EventJournal
+from .order_tracker import OrderTracker
+from .state_manager import StateManager
+from .docker_config import DockerConfigManager
+from .economic_calendar import EconomicCalendar
+from .broker import BrokerLogic
+from .cost_stress import CostScenario, CostStressScenarios
+from .tick_sim import TickLevelFillSimulator
