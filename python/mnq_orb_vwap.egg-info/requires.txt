@@ -1,0 +1,11 @@
+pandas>=2.1
+numpy>=1.26
+PyYAML>=6.0
+
+[dev]
+pytest>=8.0
+ruff>=0.5
+
+[gui]
+streamlit>=1.20.0
+plotly>=5.16.0

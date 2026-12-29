@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: mnq-orb-vwap
+Version: 1.0.0
+Requires-Python: >=3.11
+Requires-Dist: pandas>=2.1
+Requires-Dist: numpy>=1.26
+Requires-Dist: PyYAML>=6.0
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+Requires-Dist: ruff>=0.5; extra == "dev"
+Provides-Extra: gui
+Requires-Dist: streamlit>=1.20.0; extra == "gui"
+Requires-Dist: plotly>=5.16.0; extra == "gui"
