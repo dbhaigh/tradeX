@@ -22,7 +22,7 @@ Usage:
 from collections import namedtuple
 from dataclasses import dataclass
 from datetime import time
-from typing import Tuple
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
 
@@ -39,9 +39,9 @@ class TradeRecord:
     entry: float
     stop: float
     target: float
-    exit_time: pd.Timestamp | None = None
-    exit: float | None = None
-    reason: str | None = None
+    exit_time: Optional[pd.Timestamp] = None
+    exit: Optional[float] = None
+    reason: Optional[str] = None
     gross: float = 0.0
     costs: float = 0.0
     net: float = 0.0
@@ -50,15 +50,15 @@ class TradeRecord:
 
 
 Trade = namedtuple("Trade", ["side", "entry_time", "entry", "stop", "target",
-                             "exit_time", "exit", "reason", "gross", "costs", "net", "equity"])
+                           "exit_time", "exit", "reason", "gross", "costs", "net", "equity"])
 
 
 def run_backtest(
     raw: pd.DataFrame,
-    strat_cfg: dict,
-    risk_cfg: dict,
-    exec_cfg: dict
-) -> tuple[pd.DataFrame, dict]:
+    strat_cfg: Dict[str, Any],
+    risk_cfg: Dict[str, Any],
+    exec_cfg: Dict[str, Any]
+) -> Tuple[pd.DataFrame, Dict[str, Any]]:
     """
     Run backtest simulation on OHLCV data.
 

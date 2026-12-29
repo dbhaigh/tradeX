@@ -21,7 +21,7 @@ Returns:
 """
 from dataclasses import dataclass
 from datetime import time
-from typing import Optional, Union
+from typing import Any, Dict, Optional, Union
 
 import pandas as pd
 
@@ -42,13 +42,13 @@ def tm(s: str) -> time:
 @dataclass
 class Pending:
     """Temporary breakout setup before confirmation."""
-    side: str         # "long" or "short"
-    level: float      # OR breakout level
-    extreme: float    # Initial extreme (low for longs, high for shorts)
-    waited: int = 0    # Bars waited for retest
+    side: str = ""  # "long" or "short"
+    level: float = 0.0  # OR breakout level
+    extreme: float = 0.0  # Initial extreme (low for longs, high for shorts)
+    waited: int = 0  # Bars waited for retest
 
 
-def generate_signals(df: pd.DataFrame, cfg: dict) -> pd.DataFrame:
+def generate_signals(df: pd.DataFrame, cfg: Dict[str, Any]) -> pd.DataFrame:
     """
     Generate ORB-VWAP breakout signals.
 

@@ -10,7 +10,7 @@ Examples:
     >>> estimate_risk(20000, 19992, 1, exec_conf)  # 17.0 USD
 """
 from dataclasses import dataclass
-from typing import Tuple
+from typing import Any, Dict, Tuple
 
 from .config import load_config
 
@@ -26,7 +26,7 @@ class Decision:
         return f"{self.reason}: ${self.estimated_risk:.2f}"
 
 
-def estimate_risk(entry: float, stop: float, qty: int, execution: dict) -> float:
+def estimate_risk(entry: float, stop: float, qty: int, execution: Dict[str, Any]) -> float:
     """
     Calculate estimated position risk in USD.
 
@@ -52,7 +52,7 @@ def estimate_risk(entry: float, stop: float, qty: int, execution: dict) -> float
     return distance_points * point_value * qty + slippage + fees
 
 
-def approve(entry: float, stop: float, qty: int, risk: dict, execution: dict) -> Decision:
+def approve(entry: float, stop: float, qty: int, risk: Dict[str, Any], execution: Dict[str, Any]) -> Decision:
     """
     Validate trade against risk controls.
 
