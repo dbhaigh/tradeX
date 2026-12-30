@@ -19,6 +19,8 @@ Exports:
 - tear_sheet_generator: Performance tear-sheet generator
 - multi_timeframe: Multi-timeframe and multi-symbol analysis
 - dashboard: Streamlit dashboard for visualization
+- execution_adapter: Execution adapter interface (NT8, broker, simulation)
+- observability: Observability (logging, metrics, kill-switch)
 """
 
 from .indicators import add_indicators
@@ -38,3 +40,5 @@ from .tick_sim import TickLevelFillSimulator
 from .tear_sheet_generator import TearSheetGenerator
 from .multi_timeframe import MultiTimeframeAnalyzer
 from .dashboard import StreamlitDashboard
+from .execution_adapter import ExecutionAdapter, NT8ExecutionAdapter
+from .observability import StructuredLogger, KillSwitch, HealthChecker
