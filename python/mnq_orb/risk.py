@@ -7,19 +7,17 @@ exceeding risk budget (risk_per_trade_usd) or violating contract limits.
 Examples:
     >>> risk = {"risk_per_trade_usd": 20, "max_contracts": 1}
     >>> exec_conf = {"tick_value_usd": 0.5, "point_value_usd": 2}
-    >>> estimate_risk(20000, 19992, 1, exec_conf)  # 17.0 USD
+    >>> estimate_risk(20000, 19992, 1, exec_conf)  # 19.5 USD
 """
 from dataclasses import dataclass
-from typing import Any, Dict, Tuple
-
-from .config import load_config
+from typing import Any, Dict
 
 
 @dataclass(frozen=True)
 class Decision:
     """Risk approval decision."""
     allowed: bool
-    reason: str  # "approved", "risk_budget_exceeded", "contract_limit", "stop_too_wide"
+    reason: str  # "approved", "risk_budget_exceeded", "contract_limit", "stop_too_narrow"
     estimated_risk: float
 
     def __str__(self) -> str:
@@ -88,6 +86,6 @@ def approve(entry: float, stop: float, qty: int, risk: Dict[str, Any], execution
     actual_distance = abs(entry - stop)
 
     if actual_distance < min_distance:
-        return Decision(False, "stop_too_wide", estimated)
+        return Decision(False, "stop_too_narrow", estimated)
 
     return Decision(True, "approved", estimated)

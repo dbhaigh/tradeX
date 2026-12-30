@@ -15,10 +15,6 @@ from typing import Any, Dict
 
 import pandas as pd
 
-from .indicators import add_indicators
-from .news_feed import HolidayFilter, NewsFeed
-from .economic_calendar import EconomicCalendar
-
 
 def add_indicators(
     df: pd.DataFrame,
@@ -38,8 +34,8 @@ def add_indicators(
             - ema_slope_lookback: Lookback for EMA slope calculation (e.g., 3)
             - session_start_date: Start date of trading session for VWAP reset
             - bar_minutes: Bar frequency in minutes (e.g., 5)
-        holiday_filter: Optional HolidayFilter instance
-        news_feed: Optional NewsFeed instance
+        holiday_filter: Optional HolidayFilter instance (unused; kept for API compatibility)
+        news_feed: Optional NewsFeed instance (unused; kept for API compatibility)
 
     Returns:
         DataFrame with original columns plus: ema_fast, ema_slow, atr, volume_avg,
@@ -67,8 +63,6 @@ def add_indicators(
         atr_values.append(running_atr)
     x["atr"] = pd.Series(atr_values, index=x.index)
 
-    # Volume average with session reset
-    session_start = cfg.get("session_start_date", df.index[0].date)
     bar_minutes = cfg.get("bar_minutes", 5)
 
     # Shift volume average by 1 bar for lookback
@@ -78,8 +72,12 @@ def add_indicators(
     typical = (x.high + x.low + x.close) / 3
     pv = typical * x.volume
 
-    # Reset cumulative sums at each session boundary
-    day = pd.DatetimeIndex(df.index).tz_localize("America/New_York")
+    # Reset cumulative sums at each session boundary (calendar date in NY time)
+    day = pd.DatetimeIndex(df.index)
+    if day.tz is None:
+        day = day.tz_localize("America/New_York")
+    else:
+        day = day.tz_convert("America/New_York")
     day = day.floor(f"{bar_minutes}min")
 
     # Calculate cumulative value and volume within each session
