@@ -75,7 +75,6 @@ class TimeframeResampler:
         
         # Resample to 1-minute frequency
         resampled_index = pd.DatetimeIndex(resampled.index)
-        resampled_index = resampled_index.to_datetime()
         resampled_index = resampled_index.tz_localize(None)
         
         # Resample OHLCV
@@ -114,7 +113,6 @@ class TimeframeResampler:
         
         # Resample OHLCV
         resampled_index = pd.DatetimeIndex(resampled.index)
-        resampled_index = resampled_index.to_datetime()
         resampled_index = resampled_index.tz_localize(None)
         
         # Resample OHLCV
@@ -163,15 +161,11 @@ class TimeframeResampler:
         
         # Resample OHLCV
         resampled_index = pd.DatetimeIndex(resampled.index)
-        resampled_index = resampled_index.to_datetime()
         resampled_index = resampled_index.tz_localize(None)
         
-        # Resample OHLCV
-        resampled['open'] = resampled.index.to_series().resample(to_timeframe).first()
-        resampled['high'] = resampled.index.to_series().resample(to_timeframe).max()
-        resampled['low'] = resampled.index.to_series().resample(to_timeframe).min()
-        resampled['close'] = resampled.index.to_series().resample(to_timeframe).last()
-        resampled['volume'] = resampled.index.to_series().resample(to_timeframe).sum()
+        resampled = resampled.resample(to_timeframe).agg(
+            {'open': 'first', 'high': 'max', 'low': 'min', 'close': 'last', 'volume': 'sum'}
+        )
         
         # Fill NaN values
         resampled = resampled.fillna(method=self.fill_method)

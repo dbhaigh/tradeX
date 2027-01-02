@@ -15,7 +15,6 @@ from typing import Any, Dict
 
 import pandas as pd
 
-from .indicators import add_indicators
 from .news_feed import HolidayFilter, NewsFeed
 from .economic_calendar import EconomicCalendar
 

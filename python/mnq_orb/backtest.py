@@ -14,7 +14,7 @@ Output includes:
 - Performance metrics (P&L, profit factor, win rate, expectancy)
 
 Not exchange-grade: no tick-level fills, bid/ask, market impact, partial fills,
-reconnects, or calendar filters. Use for strategy research and signal validation only.
+reconnects. Use for strategy research and signal validation only.
 
 Usage:
     >>> raw = generate_dataframe()
@@ -28,13 +28,13 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 import pandas as pd
 
-from .backtest import run_backtest
 from .cost_stress import CostScenario, CostStressScenarios, MonteCarloRobustness
 from .economic_calendar import EconomicCalendar
 from .indicators import add_indicators
 from .logging import Logger
 from .news_feed import HolidayFilter, NewsFeed
 from .risk import approve
+from .resampler import TimeframeResampler
 from .session_calendar import is_holiday, load_calendar_config
 from .strategy import generate_signals, tm
 from .tick_sim import TickLevelFillSimulator
@@ -128,6 +128,11 @@ def run_backtest(
     news_feed.load_events()
     holiday_filter = HolidayFilter("data/holidays.txt")
     holiday_filter.load_holidays()
+
+    resample_to = strat_cfg.get("resample_to")
+    if resample_to:
+        resampler = TimeframeResampler(from_timeframe="5min", to_timeframe=resample_to)
+        raw = resampler.resample_to_timeframe(raw, "5min", resample_to)
 
     bars = add_indicators(raw, strat_cfg.copy(), holiday_filter, news_feed)
 

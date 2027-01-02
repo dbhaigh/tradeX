@@ -8,6 +8,7 @@ Provides:
 - Signal and risk engine compatibility
 """
 from abc import ABC
+from .broker_adapter import ExecutionResult
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union

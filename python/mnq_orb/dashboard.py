@@ -17,9 +17,11 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import json
 import streamlit as st
 import pandas as pd
-import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
+from .backtest import run_backtest
+from .config import load_config
+from .indicators import add_indicators
 from plotly.subplots import make_subplots
 
 
@@ -354,6 +356,9 @@ class StreamlitDashboard:
         
         # Load state
         self.load_state()
+        
+        # Run backtest with actual data and store results
+        self._backtest_trades, self._backtest_metrics = self._run_backtest()
         
         # Display dashboard
         self.display_dashboard()

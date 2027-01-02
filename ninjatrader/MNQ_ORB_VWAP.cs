@@ -6,6 +6,7 @@ using NinjaTrader.Cbi;
 using NinjaTrader.Data;
 using NinjaTrader.NinjaScript;
 using NinjaTrader.NinjaScript.Indicators;
+using System.Collections.Generic;
 #endregion
 
 // MNQ-ORB-VWAP v1.0 starter.
@@ -25,6 +26,10 @@ namespace NinjaTrader.NinjaScript.Strategies
         private int pendingSide, pendingBars;
         private double pendingLevel, pendingExtreme;
         private bool liveAccountApproved;
+        private int journalId = 0;
+        private List<string> eventLog = new List<string>();
+        private List<string> newsBlackout = new List<string>();
+        private List<string> holidays = new List<string>();
 
         private const double PointValueUsd = 2.0;
         private const double TickValueUsd = 0.50;
@@ -117,7 +122,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 if (Position.MarketPosition == MarketPosition.Short) ExitShort("RiskExit", "ORB-S");
             }
             if (dayHalt || !rangeReady || Position.MarketPosition != MarketPosition.Flat
-                || trades >= MaxTradesPerDay || now < EntryStart || now > EntryEnd)
+                || trades >= MaxTradesPerDay || now < EntryStart || now > EntryEnd || InBlackout() || OnHoliday())
                 return;
 
             if (State == State.Realtime && Account != null)
@@ -162,6 +167,7 @@ namespace NinjaTrader.NinjaScript.Strategies
             // Signal-only mode evaluates and logs valid setups without submitting orders.
             if (!EnableOrderSubmission)
             {
+                RecordEvent($"SIGNAL at {Close[0]}: {(side > 0 ? "LONG" : "SHORT")}");
                 Print("SIGNAL ONLY: " + (side > 0 ? "LONG" : "SHORT")
                     + " at " + Close[0] + " stop " + stop);
                 ClearSetup();
@@ -193,6 +199,7 @@ namespace NinjaTrader.NinjaScript.Strategies
                 EnterShort(1, "ORB-S");
             }
             trades++;
+            RecordEvent($"PLACED order id={journalId:D6} side={(side > 0 ? "LONG" : "SHORT")} at {Close[0]}");
             ClearSetup();
         }
 
@@ -216,6 +223,25 @@ namespace NinjaTrader.NinjaScript.Strategies
                 if (o != null && (o.OrderState == OrderState.Working
                     || o.OrderState == OrderState.Accepted || o.OrderState == OrderState.Submitted))
                     CancelOrder(o);
+        }
+
+        private void RecordEvent(string message)
+        {
+            journalId++;
+            eventLog.Add($"{journalId:D6}: {message}");
+            if (eventLog.Count > 50) eventLog.RemoveAt(0);
+        }
+
+        private bool InBlackout()
+        {
+            var d = DateTimeOffset.Parse(Timestamp);
+            return newsBlackout.Contains(d.ToString("yyyy-MM-dd"));
+        }
+
+        private bool OnHoliday()
+        {
+            var d = DateTimeOffset.Parse(Timestamp);
+            return holidays.Contains(d.ToString("yyyy-MM-dd"));
         }
 
         #region User parameters
@@ -274,6 +300,13 @@ namespace NinjaTrader.NinjaScript.Strategies
         [NinjaScriptProperty]
         [Display(Name="Slippage ticks per side", GroupName="Execution", Order=2)]
         public int SlippageTicksPerSide { get; set; }
+
+        [NinjaScriptProperty]
+        [Display(Name="News blackout dates (yyyy-MM-dd)", GroupName="Safety", Order=4)]
+        public List<string> NewsBlackout { get; set; }
+        [NinjaScriptProperty]
+        [Display(Name="Holiday dates (yyyy-MM-dd)", GroupName="Safety", Order=5)]
+        public List<string> Holidays { get; set; }
         #endregion
     }
 }

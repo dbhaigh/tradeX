@@ -40,7 +40,7 @@ from .tick_sim import TickLevelFillSimulator
 from .tear_sheet_generator import TearSheetGenerator
 from .multi_timeframe import MultiTimeframeAnalyzer
 from .dashboard import StreamlitDashboard
-from .execution_adapter import ExecutionAdapter, NT8ExecutionAdapter
+from .execution_adapter import BrokerExecutionAdapter, NT8ExecutionAdapter, SimulationExecutionAdapter
 from .observability import StructuredLogger, KillSwitch, HealthChecker
 from .resampler import TimeframeResampler
 from .weekly_pnl import WeeklyPnLTracker, OpenEquityDrawdownTracker

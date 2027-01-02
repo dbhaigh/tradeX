@@ -149,32 +149,21 @@ class ContractRollCalendar:
         
         # Get months in string format
         roll_data = self.roll_dates[year]
-        current_month_name = ""
+        # Before any roll we are in the March contract ("H")
+        current_month_name = "March"
         prev_month_name = None
-        current_month_symbol = ""
-        prev_month_symbol = None
-        
+        is_roll_month = False
+
         for roll_date, curr_month_name, next_month_name in roll_data:
+            if dt == roll_date:
+                is_roll_month = True
             if dt >= roll_date:
-                current_month_name = curr_month_name
-                next_month_name = next_month_name
-                break
-            else:
-                current_month_name = curr_month_name
-                prev_month_name = next_month_name
-        
-        # Convert month names to symbols
+                # Rolled into the next contract month
+                prev_month_name = curr_month_name
+                current_month_name = next_month_name
+
         current_month_symbol = MNQ_MONTH_SYMBOLS.get(current_month_name, current_month_name)
         prev_month_symbol = MNQ_MONTH_SYMBOLS.get(prev_month_name, prev_month_name) if prev_month_name else None
-        
-        # Determine if this is a roll transition
-        if prev_month_symbol and current_month_symbol:
-            is_roll_month = True
-            roll_date_obj = prev_month_name + "/" + current_month_name
-        else:
-            is_roll_month = False
-            roll_date_obj = current_month_name
-        
         return current_month_symbol, is_roll_month
 
     def get_continuous_contract(self, dt: Union[datetime, date]) -> Optional[str]:
@@ -204,14 +193,12 @@ class ContractRollCalendar:
 
         return contract_month
 
-    def is_roll_period(self, dt: Union[datetime, date], window_days: int = 10) -> Dict:
+    def is_roll_period(self, dt: Union[datetime, date], window_days: int = 30) -> Dict:
         """
         Check if datetime is in a roll period.
-
         Args:
             dt: datetime or date object
             window_days: Number of days before/after roll date to consider
-
         Returns:
             Dict with roll info:
                 - in_roll: bool - True if within roll window
@@ -232,96 +219,63 @@ class ContractRollCalendar:
 
         roll_data = self.roll_dates[year]
 
-        # Find all roll dates for this year
-        roll_events = []
-        for roll_date, curr, next in roll_data:
-            if roll_date.year == year:
-                roll_events.append((roll_date, curr, next))
-
-        if not roll_events:
-            return {"in_roll": False, "roll_date": None, "prev_month": "H", "curr_month": "H",
-                   "next_month": None, "days_until_roll": None}
-
-        # Find current contract month
-        current_month = None
-        next_month = None
-        for roll_date, curr, nxt in roll_events:
+        # Find current contract: the month after the last roll already passed
+        current_month = "March"
+        prev_month = None
+        for roll_date, curr, nxt in roll_data:
             if dt >= roll_date:
-                current_month = curr
-                next_month = nxt
+                prev_month = curr
+                current_month = nxt
+            else:
                 break
 
-        if current_month:
-            return {"in_roll": False, "roll_date": None, "prev_month": None, "curr_month": current_month,
-                   "next_month": None, "days_until_roll": None}
+        # Find the upcoming roll (inclusive of today)
+        upcoming_roll = None
+        upcoming_info = None
+        for roll_date, curr, nxt in roll_data:
+            if roll_date >= dt:
+                upcoming_roll = roll_date
+                upcoming_info = (curr, nxt)
+                break
 
-        # We're before first roll of the year
-        first_roll_date = roll_events[0][0]
-        days_until = (first_roll_date - dt).days
-        return {"in_roll": True, "roll_date": first_roll_date, "prev_month": None,
-               "curr_month": roll_events[0][1], "next_month": roll_events[0][2],
-               "days_until_roll": days_until}
+        if upcoming_roll is None:
+            # Past the last roll of this year
+            return {"in_roll": False, "roll_date": None, "prev_month": prev_month,
+                   "curr_month": current_month, "next_month": None, "days_until_roll": None}
+
+        days_until = (upcoming_roll - dt).days
+        in_roll = days_until <= window_days
+
+        return {
+            "in_roll": in_roll,
+            "roll_date": upcoming_roll,
+            "prev_month": MNQ_MONTH_SYMBOLS.get(prev_month, prev_month) if prev_month else None,
+            "curr_month": MNQ_MONTH_SYMBOLS.get(current_month, current_month),
+            "next_month": MNQ_MONTH_SYMBOLS.get(upcoming_info[1], upcoming_info[1]),
+            "days_until_roll": days_until,
+        }
 
     def build_continuous_series(self, date_range: Tuple[datetime, datetime], 
                                 contract_lookup: Optional[Dict[date, str]] = None) -> List[Tuple[str, str, datetime]]:
         """
         Build continuous front-month series for a date range.
-
         Args:
             date_range: (start_date, end_date) tuple
             contract_lookup: Optional dict mapping dates to contract symbols for custom handling
-
         Returns:
             List of (symbol, symbol, datetime) tuples for front-month and next-month contracts
         """
         if not contract_lookup:
             contract_lookup = self._build_contract_lookup_for_range(date_range)
-
-        continuous = []
-        current_date = date_range[0]
-
-        while current_date <= date_range[1].date():
-            contract_month = contract_lookup.get(current_date, self.get_contract_month(current_date)[0])
-            roll_info = self.is_roll_period(current_date)
-            
-            # Determine if we should switch to front month
-            if roll_info["in_roll"]:
-                roll_date = roll_info["roll_date"]
-                next_month = roll_info["next_month"]
-                days_until = roll_info["days_until_roll"]
-
-                if days_until <= 0:
-                    contract_month = next_month
-
-                if current_date < roll_date and current_date + timedelta(days=days_until) >= roll_date:
-                    continuous.append((contract_month, next_month, current_date))
-
-            continuous.append((contract_month, contract_month, current_date))
-            current_date += timedelta(days=1)
-
-        return continuous
-
-    def _build_contract_lookup_for_range(self, date_range: Tuple[datetime, datetime]) -> Dict[date, str]:
-        """Build a mapping of dates to contract months for a date range."""
         lookup = {}
         current_date = date_range[0]
-
-        while current_date <= date_range[1].date():
-            contract_month = self.get_contract_month(current_date)[0]
+        while current_date <= date_range[1]:
+            contract_month = contract_lookup.get(current_date, self.get_contract_month(current_date)[0])
             lookup[current_date] = contract_month
             current_date += timedelta(days=1)
-
         return lookup
-
-    def adjust_series_for_roll(self, series: List[Tuple[str, datetime, float, float, float, float, float, str]],
-                              roll_date: date, prev_contract: str, next_contract: str,
-                              data_field: str = "close", 
-                              adjust_strategy: str = "proportional") -> List[Tuple[str, datetime, float, float, float, float, float, str]]:
+    def adjust_ohlcv(self, series, roll_date, prev_contract, next_contract, data_field="close", adjust_strategy="proportional"):
         """
-        Adjust price/volume series around a contract roll.
-
-        Args:
-            series: List of (symbol, datetime, ohlcv_dict, ...) tuples
             roll_date: Date when roll occurs
             prev_contract: Previous contract symbol
             next_contract: New contract symbol
@@ -441,7 +395,10 @@ def get_contract_symbol(dt: Union[datetime, date], contract_type: str = "MNQ") -
     Returns:
         Contract symbol
     """
-    return MNQ_ROLL_DATES[dt.year]["current_month"] if dt.year in MNQ_ROLL_DATES else None
+    if dt.year not in MNQ_ROLL_DATES:
+        return None
+    calendar = ContractRollCalendar(start_year=dt.year, end_year=dt.year)
+    return calendar.get_contract_month(dt)[0]
 
 
 # Convenience class that combines CMECalendar with contract roll info

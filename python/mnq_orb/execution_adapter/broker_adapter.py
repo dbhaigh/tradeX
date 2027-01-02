@@ -7,7 +7,7 @@ Provides:
 - Fill reconciliation
 - Signal and risk engine compatibility
 """
-from abc import ABC
+from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
@@ -29,6 +29,16 @@ class BrokerOrderState:
     remaining_qty: float = 0.0
     created_at: datetime = field(default_factory=datetime.now)
     updated_at: datetime = field(default_factory=datetime.now)
+
+
+@dataclass
+class ExecutionResult:
+    order_id: int
+    filled_qty: float
+    remaining_qty: float
+    fill_price: float
+    fill_time: datetime
+    status: str
 
 
 class BrokerExecutionAdapter(ABC):

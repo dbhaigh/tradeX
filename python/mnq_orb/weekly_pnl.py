@@ -42,7 +42,7 @@ class OpenEquityDrawdown:
     recovery_factor: float
 
 
-class WeeklyPnlTracker:
+class WeeklyPnLTracker:
     """Weekly P&L tracker."""
     
     def __init__(
